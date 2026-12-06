@@ -20,13 +20,19 @@ INSERT OR IGNORE INTO licencas (nome, slug, url) VALUES
   ('CC BY-NC 4.0', 'cc-by-nc-4', 'https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br'),
   ('Domínio público', 'dominio-publico', NULL);
 
-INSERT INTO recursos (titulo, descricao, tema_id, formato_id, licenca_id, faixa_etaria, link)
+INSERT OR IGNORE INTO faixas_etarias (nome, slug) VALUES
+  ('6 a 9 anos', '6-9'),
+  ('10 a 13 anos', '10-13'),
+  ('14 a 17 anos', '14-17'),
+  ('Livre', 'livre');
+
+INSERT INTO recursos (titulo, descricao, tema_id, formato_id, licenca_id, faixa_etaria_id, link)
 VALUES (
   'Título do recurso',
   'Descrição do recurso.',
   (SELECT id FROM temas WHERE slug = 'agua'),
   (SELECT id FROM formatos WHERE slug = 'video'),
   (SELECT id FROM licencas WHERE slug = 'cc-by-4'),
-  '10-13',
+  (SELECT id FROM faixas_etarias WHERE slug = '10-13'),
   'https://exemplo.org/recurso'
 );
