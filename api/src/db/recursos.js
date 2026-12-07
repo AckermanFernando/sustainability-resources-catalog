@@ -57,21 +57,26 @@ export function buscarPorId(id){
     return linha ? formatar(linha) : null;
 }
 
-export function buscar({ q, pagina, porPagina }) {
+export function buscar({ q, tema, formato, pagina, porPagina }) {
   const palavras = semAcento(q).split(/\s+/).filter(Boolean).slice(0, 5);
   if (!palavras.length) return { dados: [], total: 0 };
 
   const params = {};
-  const condicoes = palavras.map((p, i) => {
+  const where = palavras.map((p, i) => {
     params[`t${i}`] = `%${p.replace(/[\\%_]/g, '\\$&')}%`;
     return `(sem_acento(r.titulo) LIKE @t${i} ESCAPE '\\'
           OR sem_acento(r.descricao) LIKE @t${i} ESCAPE '\\')`;
   });
-  const filtro = `WHERE ${condicoes.join(' AND ')}`;
+  if (tema)    { where.push('t.slug = @tema');    params.tema = tema; }
+  if (formato) { where.push('f.slug = @formato'); params.formato = formato; }
+  const filtro = `WHERE ${where.join(' AND ')}`;
 
-  const { total } = db.prepare(
-    `SELECT COUNT(*) AS total FROM recursos r ${filtro}`
-  ).get(params);
+  const { total } = db.prepare(`
+    SELECT COUNT(*) AS total
+    FROM recursos r
+    JOIN temas t    ON t.id = r.tema_id
+    JOIN formatos f ON f.id = r.formato_id
+    ${filtro}`).get(params);
 
   const linhas = db.prepare(`
     ${SELECT_BASE}
