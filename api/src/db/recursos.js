@@ -42,7 +42,7 @@ export function listar({ tema, formato, pagina, porPagina}){
     const linhas = db.prepare(`
         ${SELECT_BASE}
         ${filtro}
-        ORDER BY r.titulo COLLATE NOCASE, r.id
+        ORDER BY sem_acento(r.titulo), r.id
         LIMIT @limite OFFSET @deslocamento`).all({
         ...params,
         limite: porPagina,
@@ -76,7 +76,7 @@ export function buscar({ q, pagina, porPagina }) {
   const linhas = db.prepare(`
     ${SELECT_BASE}
     ${filtro}
-    ORDER BY r.titulo COLLATE NOCASE, r.id
+    ORDER BY sem_acento(r.titulo), r.id
     LIMIT @limite OFFSET @deslocamento`).all({
     ...params,
     limite: porPagina,
