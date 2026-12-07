@@ -1,11 +1,13 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import recursosRoutes from './routes/recursos.js'
+import taxonomiasRoutes from './routes/taxonomias.js'
 
 export async function buildApp(opts = {}){
     const app = Fastify({logger: opts.logger ?? false});
     await app.register(cors, {origin: true, methods: ['GET']});
-    await app.register(recursosRoutes, { prefix: '/api/v1' })
+    await app.register(recursosRoutes, { prefix: '/api/v1' });
+    await app.register(taxonomiasRoutes, { prefix: '/api/v1' });
 
     app.get('/api/v1/saude', async () => ({status: 'ok'}));
 
