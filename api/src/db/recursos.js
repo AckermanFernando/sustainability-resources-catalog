@@ -1,4 +1,4 @@
-import db from './index.js';
+import db, { semAcento } from './index.js';
 
 const SELECT_BASE = `
     SELECT r.id, r.titulo, r.descricao, r.link,
@@ -57,12 +57,31 @@ export function buscarPorId(id){
     return linha ? formatar(linha) : null;
 }
 
-export function buscar(q) {
-  const norm = q.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  const termo = `%${norm.replace(/[\\%_]/g, '\\$&')}%`;
-  return db.prepare(`
-    SELECT id, titulo, descricao FROM recursos
-    WHERE sem_acento(titulo)    LIKE ? ESCAPE '\\'
-       OR sem_acento(descricao) LIKE ? ESCAPE '\\'
-  `).all(termo, termo);
+export function buscar({ q, pagina, porPagina }) {
+  const palavras = semAcento(q).split(/\s+/).filter(Boolean).slice(0, 5);
+  if (!palavras.length) return { dados: [], total: 0 };
+
+  const params = {};
+  const condicoes = palavras.map((p, i) => {
+    params[`t${i}`] = `%${p.replace(/[\\%_]/g, '\\$&')}%`;
+    return `(sem_acento(r.titulo) LIKE @t${i} ESCAPE '\\'
+          OR sem_acento(r.descricao) LIKE @t${i} ESCAPE '\\')`;
+  });
+  const filtro = `WHERE ${condicoes.join(' AND ')}`;
+
+  const { total } = db.prepare(
+    `SELECT COUNT(*) AS total FROM recursos r ${filtro}`
+  ).get(params);
+
+  const linhas = db.prepare(`
+    ${SELECT_BASE}
+    ${filtro}
+    ORDER BY r.titulo COLLATE NOCASE, r.id
+    LIMIT @limite OFFSET @deslocamento`).all({
+    ...params,
+    limite: porPagina,
+    deslocamento: (pagina - 1) * porPagina,
+  });
+
+  return { dados: linhas.map(formatar), total };
 }
