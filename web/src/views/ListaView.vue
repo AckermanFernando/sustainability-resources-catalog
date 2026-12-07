@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import { listarRecursos, listarTemas, listarFormatos } from '../api.js';
+import { listarRecursos, buscarRecursos, listarTemas, listarFormatos } from '../api.js';
 import RecursoCard from '../components/RecursoCard.vue';
 
 const POR_PAGINA = 12;
@@ -11,8 +11,9 @@ const carregando = ref(true);
 const erro = ref('');
 const temas = ref([]);
 const formatos = ref([]);
-const selTema = ref(null);
-const params = reactive({ tema: '', formato: '', pagina: 1 });
+const campoBusca = ref(null);
+const termo = ref('');
+const params = reactive({ q: '', tema: '', formato: '', pagina: 1 });
 
 let controlador = null;
 
@@ -24,10 +25,15 @@ async function carregar() {
   carregando.value = true;
   erro.value = '';
   try {
-    const resposta = await listarRecursos(
-      { tema: params.tema, formato: params.formato, pagina: params.pagina, por_pagina: POR_PAGINA },
-      meu.signal,
-    );
+    const consulta = {
+      tema: params.tema,
+      formato: params.formato,
+      pagina: params.pagina,
+      por_pagina: POR_PAGINA,
+    };
+    const resposta = params.q
+      ? await buscarRecursos({ ...consulta, q: params.q }, meu.signal)
+      : await listarRecursos(consulta, meu.signal);
     recursos.value = resposta.dados;
     meta.value = resposta.meta;
   } catch (e) {
@@ -40,7 +46,7 @@ async function carregar() {
   }
 }
 
-watch(() => [params.tema, params.formato], () => { params.pagina = 1; });
+watch(() => [params.q, params.tema, params.formato], () => { params.pagina = 1; });
 watch(params, carregar, { immediate: true });
 
 onMounted(async () => {
@@ -54,19 +60,28 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => controlador?.abort());
 
-const filtrando = computed(() => Boolean(params.tema || params.formato));
+function aplicarBusca() {
+  const novo = termo.value.trim();
+  if (novo === params.q) carregar();   // mesmo termo: refaz e reanuncia o resultado
+  else params.q = novo;
+}
 
-function limparFiltros() {
+const filtrando = computed(() => Boolean(params.q || params.tema || params.formato));
+
+function limparTudo() {
+  termo.value = '';
+  params.q = '';
   params.tema = '';
   params.formato = '';
-  selTema.value?.focus();
+  campoBusca.value?.focus();
 }
 
 const resumo = computed(() => {
   if (carregando.value || erro.value || !meta.value) return '';
   const n = meta.value.total;
-  if (n === 0) return 'Nenhum recurso encontrado.';
-  return n === 1 ? '1 recurso encontrado.' : `${n} recursos encontrados.`;
+  const sobre = params.q ? ` para “${params.q}”` : '';
+  if (n === 0) return `Nenhum recurso encontrado${sobre}.`;
+  return `${n === 1 ? '1 recurso encontrado' : `${n} recursos encontrados`}${sobre}.`;
 });
 </script>
 
@@ -75,12 +90,20 @@ const resumo = computed(() => {
     <h1>Recursos educacionais sobre sustentabilidade</h1>
     <p class="intro">Vídeos, jogos, textos e outros materiais abertos para aprender e ensinar.</p>
 
+    <form class="busca" role="search" @submit.prevent="aplicarBusca">
+      <label for="busca">Buscar por palavra-chave</label>
+      <div class="busca-linha">
+        <input id="busca" ref="campoBusca" v-model="termo" type="search" maxlength="100" />
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
+
     <fieldset class="filtros">
       <legend>Filtrar recursos</legend>
       <div class="filtros-campos">
         <div class="campo">
           <label for="filtro-tema">Tema</label>
-          <select id="filtro-tema" ref="selTema" v-model="params.tema">
+          <select id="filtro-tema" v-model="params.tema">
             <option value="">Todos os temas</option>
             <option v-for="t in temas" :key="t.slug" :value="t.slug">{{ t.nome }}</option>
           </select>
@@ -92,9 +115,12 @@ const resumo = computed(() => {
             <option v-for="f in formatos" :key="f.slug" :value="f.slug">{{ f.nome }}</option>
           </select>
         </div>
-        <button v-if="filtrando" type="button" @click="limparFiltros">Limpar filtros</button>
       </div>
     </fieldset>
+
+    <button v-if="filtrando" type="button" class="limpar" @click="limparTudo">
+      Limpar busca e filtros
+    </button>
 
     <h2>Recursos</h2>
     <p class="resumo" role="status">{{ resumo }}</p>
@@ -112,6 +138,6 @@ const resumo = computed(() => {
       </li>
     </ul>
 
-    <p v-else class="vazio">Nenhum recurso encontrado. Tente outros filtros.</p>
+    <p v-else class="vazio">Tente outros termos ou remova algum filtro.</p>
   </section>
 </template>
