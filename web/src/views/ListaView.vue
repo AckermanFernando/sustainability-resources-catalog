@@ -3,8 +3,9 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { listarRecursos, buscarRecursos, listarTemas, listarFormatos } from '../api.js';
 import RecursoCard from '../components/RecursoCard.vue';
 
-const POR_PAGINA = 12;
+const POR_PAGINA = 6;
 
+const titulo = ref(null);
 const recursos = ref([]);
 const meta = ref(null);
 const carregando = ref(true);
@@ -76,12 +77,21 @@ function limparTudo() {
   campoBusca.value?.focus();
 }
 
+const totalPaginas = computed(() => meta.value?.total_paginas ?? 1);
+
+function irParaPagina(n) {
+  params.pagina = n;
+  titulo.value?.focus();
+}
+
 const resumo = computed(() => {
   if (carregando.value || erro.value || !meta.value) return '';
   const n = meta.value.total;
   const sobre = params.q ? ` para “${params.q}”` : '';
   if (n === 0) return `Nenhum recurso encontrado${sobre}.`;
-  return `${n === 1 ? '1 recurso encontrado' : `${n} recursos encontrados`}${sobre}.`;
+  const achados = n === 1 ? '1 recurso encontrado' : `${n} recursos encontrados`;
+  const pagina = totalPaginas.value > 1 ? ` Página ${params.pagina} de ${totalPaginas.value}.` : '';
+  return `${achados}${sobre}.${pagina}`;
 });
 </script>
 
@@ -122,7 +132,7 @@ const resumo = computed(() => {
       Limpar busca e filtros
     </button>
 
-    <h2>Recursos</h2>
+    <h2 ref="titulo" tabindex="-1">Recursos</h2>
     <p class="resumo" role="status">{{ resumo }}</p>
 
     <div v-if="erro" class="erro" role="alert">
@@ -139,5 +149,15 @@ const resumo = computed(() => {
     </ul>
 
     <p v-else class="vazio">Tente outros termos ou remova algum filtro.</p>
+
+    <nav v-if="totalPaginas > 1 && !erro" class="paginacao" aria-label="Paginação">
+        <button type="button" :disabled="params.pagina <= 1" @click="irParaPagina(params.pagina - 1)">
+            Página anterior
+        </button>
+        <p class="pagina-atual">Página {{ params.pagina }} de {{ totalPaginas }}</p>
+        <button type="button" :disabled="params.pagina >= totalPaginas" @click="irParaPagina(params.pagina + 1)">
+            Próxima página
+        </button>
+    </nav>
   </section>
 </template>
