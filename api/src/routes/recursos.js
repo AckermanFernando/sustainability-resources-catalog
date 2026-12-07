@@ -1,4 +1,4 @@
-import { listar } from '../db/recursos.js';
+import { listar, buscarPorId } from '../db/recursos.js';
 
 const listaSchema = {
   querystring: {
@@ -9,6 +9,14 @@ const listaSchema = {
       pagina:     { type: 'integer', minimum: 1, default: 1 },
       por_pagina: { type: 'integer', minimum: 1, maximum: 50, default: 10 },
     },
+  },
+};
+
+const detalheSchema = {
+  params: {
+    type: 'object',
+    properties: { id: { type: 'integer', minimum: 1 } },
+    required: ['id'],
   },
 };
 
@@ -27,4 +35,18 @@ export default async function recursosRoutes(app) {
       },
     };
   });
+  
+  app.get('/recursos/:id', { schema: detalheSchema }, async (req, reply) => {
+    const recurso = buscarPorId(req.params.id);
+  
+    if (!recurso) {
+      return reply.code(404).send({
+        erro: 'nao_encontrado',
+        mensagem: `Recurso ${req.params.id} não encontrado.`,
+      });
+    }
+  
+    return { dados: recurso };
+  });
 }
+

@@ -52,6 +52,11 @@ export function listar({ tema, formato, pagina, porPagina}){
   return { dados: linhas.map(formatar), total };
 }
 
+export function buscarPorId(id){
+    const linha = db.prepare(`${SELECT_BASE} WHERE r.id = ?`).get(id);
+    return linha ? formatar(linha) : null;
+}
+
 export function buscar(q) {
   const norm = q.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const termo = `%${norm.replace(/[\\%_]/g, '\\$&')}%`;
