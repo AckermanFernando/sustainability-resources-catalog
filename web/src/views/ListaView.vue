@@ -97,7 +97,7 @@ const resumo = computed(() => {
 
 <template>
   <section>
-    <h1>Recursos educacionais sobre sustentabilidade</h1>
+    <h1 tabindex="-1">Recursos educacionais sobre sustentabilidade</h1>
     <p class="intro">Vídeos, jogos, textos e outros materiais abertos para aprender e ensinar.</p>
 
     <form class="busca" role="search" @submit.prevent="aplicarBusca">
