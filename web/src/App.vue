@@ -1,25 +1,28 @@
 <script setup>
-import { ref, onMounted } from 'vue';
-import { listarRecursos } from './api.js';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
+import ListaView from './views/ListaView.vue';
+import DetalheView from './views/DetalheView.vue';
 
-const total = ref(null);
-const erro = ref('');
+const recursoId = ref(null);
 
-onMounted(async () => {
-  try {
-    const resposta = await listarRecursos({ por_pagina: 1 });
-    total.value = resposta.meta.total;
-  } catch (e) {
-    erro.value = e.message;
-  }
+function lerHash() {
+  const m = location.hash.match(/^#recurso-(\d+)$/);
+  recursoId.value = m ? Number(m[1]) : null;
+}
+
+onMounted(() => {
+  lerHash();
+  addEventListener('hashchange', lerHash);
 });
+onBeforeUnmount(() => removeEventListener('hashchange', lerHash));
 </script>
 
 <template>
-  <main>
-    <h1>Catálogo de recursos educacionais</h1>
-    <p v-if="erro">{{ erro }}</p>
-    <p v-else-if="total !== null">A API respondeu: {{ total }} recursos no acervo.</p>
-    <p v-else>Carregando…</p>
+  <header class="topo">
+    <p class="marca">Catálogo de recursos educacionais</p>
+  </header>
+  <main id="conteudo">
+    <ListaView v-show="recursoId === null" />
+    <DetalheView v-if="recursoId !== null" :id="recursoId" />
   </main>
 </template>
