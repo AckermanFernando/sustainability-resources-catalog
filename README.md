@@ -18,11 +18,11 @@ Todas livres e de código aberto.
 
 ## Pré-requisitos
 
-- **Node.js 22 ou 24 (versões LTS)** e npm. O projeto foi desenvolvido e testado com Node 24.15.
+- **Node.js 22 ou mais recente** e npm. O projeto foi desenvolvido com Node 24.15 e a instalação foi testada também com Node 26.
 
 ## Como executar
 
-Com o Node 22 ou 24 instalado (`node --version`), siga os passos na ordem. Os passos 2 e 3 usam **dois terminais** abertos ao mesmo tempo, e ambos partem da pasta do repositório.
+Com o Node 22 ou mais recente instalado (`node --version`), siga os passos na ordem. Os passos 2 e 3 usam **dois terminais** abertos ao mesmo tempo, e ambos partem da pasta do repositório.
 
 ### 1. Obter o código
 
@@ -40,7 +40,7 @@ npm run seed
 npm run dev
 ```
 
-A API fica em <http://localhost:3000>. Para conferir, abra <http://localhost:3000/api/v1/saude>.
+A API fica em `http://localhost:3000`. Para conferir, abra `http://localhost:3000/api/v1/saude`.
 
 ### 3. Página web (terminal 2)
 
@@ -51,7 +51,7 @@ npm install
 npm run dev
 ```
 
-No Linux ou macOS, use `cp .env.example .env` no lugar de `copy`. A página abre em <http://localhost:5173>.
+No Linux ou macOS, use `cp .env.example .env` no lugar de `copy`. A página abre em `http://localhost:5173`.
 
 ## Detalhes e solução de problemas
 
@@ -77,8 +77,8 @@ Os testes usam um banco SQLite **em memória** com dados próprios (`test/fixtur
 
 Com a API rodando:
 
-- **Swagger UI:** <http://localhost:3000/docs> (permite testar cada endpoint)
-- **Especificação OpenAPI em JSON:** <http://localhost:3000/docs/json>
+- **Swagger UI:** `http://localhost:3000/docs` (permite testar cada endpoint)
+- **Especificação OpenAPI em JSON:** `http://localhost:3000/docs/json`
 
 ### Endpoints
 
