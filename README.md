@@ -18,7 +18,7 @@ Todas livres e de código aberto.
 
 ## Pré-requisitos
 
-- **Node.js 20 ou mais recente** e npm. O projeto foi desenvolvido e testado com Node 24.
+- **Node.js 22 ou 24 (versões LTS)** e npm. O projeto foi desenvolvido e testado com Node 24.15.
 - Nenhum banco de dados para instalar: o SQLite roda dentro do próprio processo e o arquivo é criado na primeira execução.
 
 ## Como executar
@@ -30,7 +30,7 @@ git clone https://github.com/AckermanFernando/sustainability-resources-catalog.g
 cd sustainability-resources-catalog
 ```
 
-Confira se o Node está instalado com `node --version` (precisa ser 20 ou mais recente).
+Confira se o Node está instalado com `node --version` (precisa mostrar v22 ou v24).
 
 ### Ligar os dois processos
 
@@ -54,6 +54,7 @@ Observações:
 - Rode os comandos **de dentro da pasta `api/`**: o arquivo `catalogo.db` é criado na pasta em que o comando é executado.
 - O seed pode ser repetido sem duplicar recursos. Se o schema (`src/db/schema.sql`) for alterado, apague o `catalogo.db` antes de rodar o seed de novo.
 - A porta pode ser trocada com a variável de ambiente `PORT`, e o caminho do banco com `DB_PATH`.
+- A pasta `api/` tem um arquivo `.npmrc` com `ignore-scripts=true`. O `better-sqlite3` já traz o binário pronto para as plataformas comuns, e sem essa configuração o npm tentaria compilá-lo, o que falha em máquinas sem as ferramentas de C++. Se o `npm install` mostrar mesmo assim um erro do `node-gyp`, confira a versão do Node e, no Windows, instale o Visual Studio Build Tools com a carga de trabalho "Desenvolvimento para desktop com C++".
 
 ### 2. Página web (terminal 2)
 
