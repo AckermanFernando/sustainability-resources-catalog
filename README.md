@@ -23,7 +23,18 @@ Todas livres e de código aberto.
 
 ## Como executar
 
-São dois processos, que precisam estar ligados ao mesmo tempo. Abra dois terminais.
+### 0. Obter o código
+
+```bash
+git clone https://github.com/AckermanFernando/sustainability-resources-catalog.git
+cd sustainability-resources-catalog
+```
+
+Confira se o Node está instalado com `node --version` (precisa ser 20 ou mais recente).
+
+### Ligar os dois processos
+
+São dois processos, que precisam estar ligados ao mesmo tempo. Abra dois terminais, ambos na pasta do repositório.
 
 ### 1. API (terminal 1)
 
