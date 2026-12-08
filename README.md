@@ -19,55 +19,50 @@ Todas livres e de código aberto.
 ## Pré-requisitos
 
 - **Node.js 22 ou 24 (versões LTS)** e npm. O projeto foi desenvolvido e testado com Node 24.15.
-- Nenhum banco de dados para instalar: o SQLite roda dentro do próprio processo e o arquivo é criado na primeira execução.
 
 ## Como executar
 
-### 0. Obter o código
+Com o Node 22 ou 24 instalado (`node --version`), siga os passos na ordem. Os passos 2 e 3 usam **dois terminais** abertos ao mesmo tempo, e ambos partem da pasta do repositório.
+
+### 1. Obter o código
 
 ```bash
 git clone https://github.com/AckermanFernando/sustainability-resources-catalog.git
 cd sustainability-resources-catalog
 ```
 
-Confira se o Node está instalado com `node --version` (precisa mostrar v22 ou v24).
-
-### Ligar os dois processos
-
-São dois processos, que precisam estar ligados ao mesmo tempo. Abra dois terminais, ambos na pasta do repositório.
-
-### 1. API (terminal 1)
+### 2. API (terminal 1)
 
 ```bash
 cd api
 npm install
-npm run seed     # cria o banco (catalogo.db) e carrega os recursos de exemplo
-npm run dev      # inicia a API em http://localhost:3000
+npm run seed
+npm run dev
 ```
 
-Use `npm start` em vez de `npm run dev` para executar sem reinício automático.
+A API fica em <http://localhost:3000>. Para conferir, abra <http://localhost:3000/api/v1/saude>.
 
-Confira em `http://localhost:3000/api/v1/saude`, que deve responder com um JSON de status "ok".
-
-Observações:
-
-- Rode os comandos **de dentro da pasta `api/`**: o arquivo `catalogo.db` é criado na pasta em que o comando é executado.
-- O seed pode ser repetido sem duplicar recursos. Se o schema (`src/db/schema.sql`) for alterado, apague o `catalogo.db` antes de rodar o seed de novo.
-- A porta pode ser trocada com a variável de ambiente `PORT`, e o caminho do banco com `DB_PATH`.
-- A pasta `api/` tem um arquivo `.npmrc` com `ignore-scripts=true`. O `better-sqlite3` já traz o binário pronto para as plataformas comuns, e sem essa configuração o npm tentaria compilá-lo, o que falha em máquinas sem as ferramentas de C++. Se o `npm install` mostrar mesmo assim um erro do `node-gyp`, confira a versão do Node e, no Windows, instale o Visual Studio Build Tools com a carga de trabalho "Desenvolvimento para desktop com C++".
-
-### 2. Página web (terminal 2)
+### 3. Página web (terminal 2)
 
 ```bash
 cd web
-copy .env.example .env     # no Linux ou macOS: cp .env.example .env
+copy .env.example .env
 npm install
-npm run dev                # abre em http://localhost:5173
+npm run dev
 ```
 
-O arquivo `.env` define `VITE_API_URL`, o endereço da API (por padrão `http://localhost:3000/api/v1`). Se mudar o `.env`, reinicie o `npm run dev`.
+No Linux ou macOS, use `cp .env.example .env` no lugar de `copy`. A página abre em <http://localhost:5173>.
 
-Para gerar a versão de produção: `npm run build` (saída em `web/dist/`).
+## Detalhes e solução de problemas
+
+- Rode os comandos da API **de dentro da pasta `api/`**: o arquivo `catalogo.db` é criado na pasta em que o comando é executado.
+- `npm start` executa a API sem reinício automático.
+- O seed pode ser repetido sem duplicar recursos. Se o schema (`src/db/schema.sql`) for alterado, apague o `catalogo.db` antes de rodar o seed de novo.
+- A porta da API pode ser trocada com a variável de ambiente `PORT`, e o caminho do banco com `DB_PATH`.
+- O arquivo `web/.env` define `VITE_API_URL`, o endereço da API (por padrão `http://localhost:3000/api/v1`). Se mudar o `.env`, reinicie o `npm run dev`.
+- Para gerar a versão de produção da página: `npm run build` (saída em `web/dist/`).
+- A pasta `api/` tem um arquivo `.npmrc` com `ignore-scripts=true`. O `better-sqlite3` já traz o binário pronto para as plataformas comuns, e sem essa configuração o npm tentaria compilá-lo, o que falha em máquinas sem as ferramentas de C++. Se o `npm install` mostrar mesmo assim um erro do `node-gyp`, confira a versão do Node e, no Windows, instale o Visual Studio Build Tools com a carga de trabalho "Desenvolvimento para desktop com C++".
+- Nenhum banco de dados precisa ser instalado: o SQLite roda dentro do próprio processo.
 
 ## Testes
 
